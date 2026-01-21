@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 46c2d03e1bd74a64694d5c2242b3b856
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/SweetJar_lpbii4.prefab
+  uploadId: 419452

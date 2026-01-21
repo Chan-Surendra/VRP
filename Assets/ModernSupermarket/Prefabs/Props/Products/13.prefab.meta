@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 358c81118f5a8b44fb3e343d99b1dcae
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/EggBox12x_7zw3j2.prefab
+  uploadId: 419452

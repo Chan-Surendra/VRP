@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 14ce16d6d26eb6643bd9e6795fdf5281
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/ChocolateSpread_xhkyij.prefab
+  uploadId: 419452

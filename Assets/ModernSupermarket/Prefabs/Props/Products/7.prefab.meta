@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 1cd12eff8a5062c43a7f34644fc38efd
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/Chicken_ozj6pn.prefab
+  uploadId: 419452

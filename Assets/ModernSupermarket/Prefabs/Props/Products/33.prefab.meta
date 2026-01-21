@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 85797baada22a504cadb5f4ed982b257
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/Soda_f6b9gw.prefab
+  uploadId: 419452

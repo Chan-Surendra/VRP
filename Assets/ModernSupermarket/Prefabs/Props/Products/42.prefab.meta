@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: ca1b21e99c00f9442b4960e5f4862b7b
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/Pasta_g87jtq.prefab
+  uploadId: 419452

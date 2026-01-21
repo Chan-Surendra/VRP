@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: b9d36ff1363aa4a4c8227d78af37907f
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/JuiceBrick_6ljfy3.prefab
+  uploadId: 419452

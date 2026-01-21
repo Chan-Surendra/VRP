@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: be74e5d6896fd724e9ae4a67cd8cbfb3
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/FrozenPack_xp713y.prefab
+  uploadId: 419452

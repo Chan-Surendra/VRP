@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 704d3b4fcc80b7648bedfe393bbf0d4e
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/ChocolatePowder_yqiogt.prefab
+  uploadId: 419452

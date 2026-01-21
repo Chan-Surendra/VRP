@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: fab98c363fbffbc408f94023feb315dd
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/Chips_w4tja8_Var02.prefab
+  uploadId: 419452

@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: a1a338d975ec77b42bd3884213e75e5d
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/MashPotatoe_3n44xc.prefab
+  uploadId: 419452

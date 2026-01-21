@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: c66857ea803b21445a5d5118a9bef591
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/MilkBrick_e8foxc.prefab
+  uploadId: 419452

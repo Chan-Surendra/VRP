@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 1d6b7a5ab71175742ab5c298dc6898ff
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/ChocolateBox_b94wj0_Var01.prefab
+  uploadId: 419452

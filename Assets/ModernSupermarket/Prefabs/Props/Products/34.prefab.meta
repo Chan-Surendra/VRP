@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 91b8dd426fd801c438a2be2b73f51024
+labels:
+- Product
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 186122
+  packageName: Modern Supermarket
+  packageVersion: 1.1
+  assetPath: Assets/ModernSupermarket/Prefabs/Props/Products/WaterBottle_cbaimv.prefab
+  uploadId: 419452
