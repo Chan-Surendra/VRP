@@ -8692,6 +8692,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrialController
   trialsCsvName: Trials.csv
   productsCsvName: Products.csv
+  endSceneName: EndScene
   shelfOnePosition: {fileID: 145304428}
   shelfTwoPosition: {fileID: 1984296864}
   shelfThreePosition: {fileID: 1029095792}
@@ -55148,7 +55149,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 563047412156136489, guid: 9aac5da4c249fb943b2f58502039d284, type: 3}
       propertyPath: m_LocalScale.y
-      value: 3
+      value: 2.9991
       objectReference: {fileID: 0}
     - target: {fileID: 563047412156136489, guid: 9aac5da4c249fb943b2f58502039d284, type: 3}
       propertyPath: m_LocalScale.z
@@ -55160,7 +55161,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 563047412156136489, guid: 9aac5da4c249fb943b2f58502039d284, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.47
+      value: 1.4715
       objectReference: {fileID: 0}
     - target: {fileID: 563047412156136489, guid: 9aac5da4c249fb943b2f58502039d284, type: 3}
       propertyPath: m_LocalPosition.z
@@ -73329,7 +73330,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.10834578, y: 0.004590392, z: -0.0803678}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.67, y: 0.67, z: 0.67}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 382098027}
@@ -76150,7 +76151,7 @@ Transform:
   m_GameObject: {fileID: 1765047324}
   serializedVersion: 2
   m_LocalRotation: {x: 0.05994948, y: 0.9973043, z: 0.0025388387, w: 0.042235475}
-  m_LocalPosition: {x: -0.23, y: 0.53, z: -0.29}
+  m_LocalPosition: {x: 0.05, y: 0.48, z: 0.08}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -81143,8 +81144,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.10834577, y: 0.004590392, z: -0.29892182}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.67, y: 0.67, z: 0.67}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 244715433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -82123,11 +82124,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   cartSurface: {fileID: 547569312}
   cartItemsParent: {fileID: 1765047325}
-  velocityThreshold: 0.1
-  settlementTime: 0.5
-  useOrganizedPlacement: 1
-  gridMargin: 0.05
-  gridSpacing: 0.02
+  cartWidth: 0.28
+  cartDepth: 0.2
+  cartFloorY: 0
+  offsetX: 0
+  offsetZ: 0
+  maxColumns: 4
+  maxRows: 3
+  addToCartSound: {fileID: 8300000, guid: f59608a7021c950488ef78766f6c3c91, type: 3}
+  soundVolume: 1
 --- !u!65 &1916899343
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -82742,8 +82747,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.10834578, y: 0.004590392, z: -0.29892182}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.67, y: 0.67, z: 0.67}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 244715433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -93759,8 +93764,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.10834577, y: 0.004590392, z: -0.0803678}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.67, y: 0.67, z: 0.67}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 597904197}
   m_Father: {fileID: 244715433}

@@ -5040,6 +5040,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrialController
   trialsCsvName: Trials.csv
   productsCsvName: Products.csv
+  maxTrials: 12
+  endSceneName: EndScene
   shelfOnePosition: {fileID: 145304428}
   shelfTwoPosition: {fileID: 1984296864}
   shelfThreePosition: {fileID: 1029095792}
@@ -19774,7 +19776,7 @@ Transform:
   m_GameObject: {fileID: 547569311}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.060003214, w: 0.9981982}
-  m_LocalPosition: {x: -0.05, y: 0.972, z: -0.12}
+  m_LocalPosition: {x: -0.05, y: 0.52, z: -0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27089,7 +27091,7 @@ Transform:
   m_GameObject: {fileID: 861207954}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.6040429, w: 0.79695183}
-  m_LocalPosition: {x: -0.196, y: 0.91, z: -0.16}
+  m_LocalPosition: {x: 0.22, y: 0.75, z: -0.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -32277,7 +32279,7 @@ Transform:
   m_GameObject: {fileID: 1133801925}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7058327, y: -0.04242868, z: 0.04242868, w: 0.7058327}
-  m_LocalPosition: {x: -0.12, y: 0.87, z: 0.72}
+  m_LocalPosition: {x: -0.12, y: 1.11, z: 0.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -36124,6 +36126,165 @@ MonoBehaviour:
   _movementProvider: {fileID: 0}
   _handAligment: 1
   _handGrabPoses: []
+--- !u!1 &1323299590
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1323299591}
+  - component: {fileID: 1323299593}
+  - component: {fileID: 1323299592}
+  m_Layer: 7
+  m_Name: CartAudio GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1323299591
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323299590}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1916899341}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1323299592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323299590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 925ef87c5bafc37469a2f7ec825dee4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Oculus.Interaction.Samples::Oculus.Interaction.AudioTrigger
+  _audioSource: {fileID: 0}
+  _audioClips:
+  - {fileID: 8300000, guid: 57a0833df8fc02c46837a340ccba073a, type: 3}
+  _volume: 1
+  _volumeRandomization:
+    _useRandomRange: 0
+    _min: 0
+    _max: 0
+  _pitch: 1
+  _pitchRandomization:
+    _useRandomRange: 0
+    _min: 0
+    _max: 0
+  _spatialize: 0
+  _loop: 0
+  _chanceToPlay: 100
+  _playOnStart: 0
+--- !u!82 &1323299593
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323299590}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1325530250
 GameObject:
   m_ObjectHideFlags: 0
@@ -47243,7 +47404,7 @@ Transform:
   m_GameObject: {fileID: 1765047324}
   serializedVersion: 2
   m_LocalRotation: {x: 0.05994948, y: 0.9973043, z: 0.0025388387, w: 0.042235475}
-  m_LocalPosition: {x: -0.23, y: 0.53, z: -0.29}
+  m_LocalPosition: {x: -0.17, y: 0.52, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -48925,7 +49086,7 @@ Transform:
   m_GameObject: {fileID: 1846915727}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: -1.018, y: 0.76, z: -0.12}
+  m_LocalPosition: {x: -0.52, y: 0.76, z: -0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50875,10 +51036,11 @@ Transform:
   m_GameObject: {fileID: 1916899340}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.106, y: 0.91, z: 0}
-  m_LocalScale: {x: 0.79, y: 0.2037, z: 0.59}
+  m_LocalPosition: {x: -0.17, y: 0.51, z: 0}
+  m_LocalScale: {x: 1.1, y: 0.2037, z: 0.59}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1323299591}
   m_Father: {fileID: 8191347607026836139}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1916899342
@@ -50895,11 +51057,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   cartSurface: {fileID: 547569312}
   cartItemsParent: {fileID: 1765047325}
-  velocityThreshold: 0.1
-  settlementTime: 0.5
-  useOrganizedPlacement: 1
-  gridMargin: 0.05
-  gridSpacing: 0.02
+  cartWidth: 0.7
+  cartDepth: 0.5
+  cartFloorY: 0
+  offsetX: 5
+  offsetZ: 5
+  maxColumns: 4
+  maxRows: 3
+  addToCartSound: {fileID: 8300000, guid: 57a0833df8fc02c46837a340ccba073a, type: 3}
+  soundVolume: 1
 --- !u!65 &1916899343
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -50920,7 +51086,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1.0966192, y: 1, z: 1}
-  m_Center: {x: 0.013716028, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1916899344
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -55046,7 +55212,7 @@ MonoBehaviour:
   requestBodyTrackingPermissionOnStartup: 0
   requestFaceTrackingPermissionOnStartup: 0
   requestEyeTrackingPermissionOnStartup: 0
-  requestScenePermissionOnStartup: 0
+  requestScenePermissionOnStartup: 1
   requestRecordAudioPermissionOnStartup: 0
   requestPassthroughCameraAccessPermissionOnStartup: 0
   _localDimming: 1
@@ -55260,7 +55426,7 @@ Transform:
   m_GameObject: {fileID: 2075019954}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7058327, y: 0.04242868, z: -0.04242868, w: 0.7058327}
-  m_LocalPosition: {x: 0, y: 0.87, z: 0.265}
+  m_LocalPosition: {x: 0, y: 0.85, z: -0.27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

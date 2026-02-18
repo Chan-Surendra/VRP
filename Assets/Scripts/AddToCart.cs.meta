@@ -1,2 +1,14 @@
 fileFormatVersion: 2
 guid: 2f5c86610021a1a46bae3d0748002aa2
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - cartSurface: {instanceID: 0}
+  - cartItemsParent: {instanceID: 0}
+  - addToCartSound: {fileID: 8300000, guid: 57a0833df8fc02c46837a340ccba073a, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

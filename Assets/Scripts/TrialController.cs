@@ -7,12 +7,18 @@ using System.Linq;
 using UnityEngine.Networking;
 using TMPro;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement; // ✓ NEW: Added for EndScene loading
 
 public class TrialController : MonoBehaviour
 {
     [Header("Configuration")]
     public string trialsCsvName = "Trials.csv";
     public string productsCsvName = "Products.csv";
+
+    // ✓ NEW: End Scene Configuration
+    [Header("End Scene Settings")]
+    [Tooltip("Name of the scene to load after completing all 12 trials")]
+    public string endSceneName = "EndScene";
 
     [Header("Shelf Locations (Where items spawn)")]
     public Transform shelfOnePosition;
@@ -459,10 +465,31 @@ public class TrialController : MonoBehaviour
         // ✓ NEW: Log the completed trial before moving to next
         LogCurrentTrial();
 
+        // ✓ CRITICAL: Check if we just completed trial 12
+        if (currentTrialNumber == 12)
+        {
+            Debug.Log($"✓ Completed trial 12! Loading end scene: {endSceneName}");
+            LoadEndScene();
+            return; // Stop here, don't increment to trial 13
+        }
+
+        // Normal flow: increment and run next trial
         currentTrialNumber++;
         PlayerPrefs.SetInt("TrialNumber", currentTrialNumber);
         PlayerPrefs.Save();
         RunTrial(currentParticipantID, currentTrialNumber);
+    }
+
+    // ✓ NEW: Load the end scene after completing all trials
+    private void LoadEndScene()
+    {
+        Debug.Log($"✓ Loading end scene: {endSceneName}");
+        
+        // Reset trial number for next participant
+        PlayerPrefs.SetInt("TrialNumber", 1);
+        PlayerPrefs.Save();
+        
+        SceneManager.LoadScene(endSceneName);
     }
 
     // ✓ NEW: Log trial data to CSV

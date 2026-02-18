@@ -1,4 +1,4 @@
-﻿using Oculus.Interaction;
+using Oculus.Interaction;
 using Oculus.Interaction.HandGrab;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,43 +10,90 @@ public class AddToCart : MonoBehaviour
     private HashSet<GameObject> processedProducts = new HashSet<GameObject>();
 
     [Header("Trial Management")]
-    [SerializeField] private Transform cartSurface; // The surface where products will be placed
-    [SerializeField] private Transform cartItemsParent; // ✓ ASSIGN THIS IN THE INSPECTOR!
+    [SerializeField] private Transform cartSurface;
+    [SerializeField] private Transform cartItemsParent;
 
-    [Header("Physics Settlement")]
-    [SerializeField] private float velocityThreshold = 0.1f; // How slow before considered settled
-    [SerializeField] private float settlementTime = 0.5f; // How long velocity must stay low
+    [Header("Cart Dimensions - Measure your cart interior")]
+    [SerializeField] private float cartWidth = 0.28f;   // X dimension
+    [SerializeField] private float cartDepth = 0.20f;   // Z dimension
+    [SerializeField] private float cartFloorY = 0f;
 
-    [Header("Organized Placement")]
-    [SerializeField] private bool useOrganizedPlacement = true; // Toggle for organized vs. natural drop
-    [SerializeField] private float gridMargin = 0.02f; // 2cm margin from edges
-    [SerializeField] private float gridSpacing = 0.02f; // 2cm space between products
+    [Header("Position Offset - Adjust to move items into cart")]
+    [SerializeField] private float offsetX = 0f;        // + moves items in +X local direction
+    [SerializeField] private float offsetZ = 0f;        // + moves items in +Z local direction
 
-    private List<Bounds> placedItemsBounds = new List<Bounds>();
+    [Header("Grid Layout")]
+    [SerializeField] private int maxColumns = 4;
+    [SerializeField] private int maxRows = 3;
+
+    [Header("Audio Feedback")]
+    [SerializeField] private AudioClip addToCartSound;
+    [SerializeField] private float soundVolume = 1.0f;
+
+    // Placement tracking - items placed in grid
+    private int currentColumn = 0;
+    private int currentRow = 0;
+    private List<PlacedItemInfo> placedItemsInfo = new List<PlacedItemInfo>();
+    private List<GameObject> placedItems = new List<GameObject>();
+
+    // Track row depths for proper row advancement
+    private float[] rowDepths;
+    private float[] rowStartZ;
+
+    private class PlacedItemInfo
+    {
+        public int row;
+        public int column;
+        public float width;
+        public float depth;
+        public float rightEdgeX;  // Where this item's right edge is
+    }
 
     void Start()
     {
+        Debug.Log("========== AddToCart Started ==========");
+
         trialController = FindFirstObjectByType<TrialController>();
-        if (trialController == null)
+
+        if (cartItemsParent == null)
         {
-            Debug.LogError("AddToCart: TrialController not found!");
+            Debug.LogError("cartItemsParent is not assigned!");
         }
 
-        // Validate that cartItemsParent is assigned
-        if (useOrganizedPlacement && cartItemsParent == null)
+        rowDepths = new float[maxRows];
+        rowStartZ = new float[maxRows];
+        ResetPlacement();
+        StartCoroutine(TestAudio());
+    }
+
+    void ResetPlacement()
+    {
+        currentColumn = 0;
+        currentRow = 0;
+        placedItemsInfo.Clear();
+
+        // Initialize row tracking
+        for (int i = 0; i < maxRows; i++)
         {
-            Debug.LogError("AddToCart: cartItemsParent is not assigned! Please assign CartItems_Organized in the Inspector.");
+            rowDepths[i] = 0f;
+            rowStartZ[i] = 0f;
         }
-        else if (cartItemsParent != null)
-        {
-            Debug.Log($"✓ CartItems_Organized found at position: {cartItemsParent.position}");
-        }
+
+        // Row 0 starts at back of cart (negative Z = back in world space)
+        rowStartZ[0] = -cartDepth / 2;
+
+        Debug.Log($"Reset placement. Cart: {cartWidth}x{cartDepth}");
+    }
+
+    IEnumerator TestAudio()
+    {
+        yield return new WaitForSeconds(2f);
+        PlayCartSound();
     }
 
     private void OnTriggerEnter(Collider other)
     {
         ProductData productData = other.GetComponent<ProductData>();
-
         if (productData == null)
         {
             productData = other.GetComponentInParent<ProductData>();
@@ -54,372 +101,316 @@ public class AddToCart : MonoBehaviour
 
         if (productData != null)
         {
-            // ✓ The ProductData GameObject is what we want to copy (the actual product mesh/collider)
             GameObject productObject = productData.gameObject;
-
-            // Get the parent TrialProduct for marking as purchased
             TrialProduct trialProduct = productData.GetComponentInParent<TrialProduct>();
 
             if (trialProduct == null)
             {
-                Debug.LogError($"ProductData found but no parent TrialProduct for {productData.gameObject.name}");
+                Debug.LogError($"No TrialProduct found for {productData.gameObject.name}");
                 return;
             }
 
-            // Check if already processed (use the TrialProduct as the key to prevent duplicates)
             if (processedProducts.Contains(trialProduct.gameObject))
                 return;
 
-            // Mark as processed immediately (prevent duplicate coroutines)
             processedProducts.Add(trialProduct.gameObject);
-
-            Debug.Log($"Product {productData.productID} entered cart - waiting for settlement...");
-
-            // Start coroutine to wait for settlement
-            StartCoroutine(WaitForSettlementAndProcess(productObject, productData, trialProduct));
+            StartCoroutine(ProcessProduct(productObject, productData, trialProduct));
         }
     }
 
-    private IEnumerator WaitForSettlementAndProcess(GameObject productObject, ProductData productData, TrialProduct trialProduct)
+    private IEnumerator ProcessProduct(GameObject productObject, ProductData productData, TrialProduct trialProduct)
     {
         Rigidbody rb = productObject.GetComponent<Rigidbody>();
+        if (rb == null) rb = productObject.GetComponentInParent<Rigidbody>();
 
-        if (rb == null)
+        if (rb != null)
         {
-            Debug.LogWarning($"Product {productData.productID} has no Rigidbody! Checking parent...");
-            rb = productObject.GetComponentInParent<Rigidbody>();
-
-            if (rb == null)
+            while (!rb.IsSleeping())
             {
-                Debug.LogError($"No Rigidbody found for product {productData.productID}!");
-                yield break;
+                yield return new WaitForFixedUpdate();
             }
         }
 
-        // Wait for Rigidbody.IsSleeping (Unity's built-in detection)
-        while (!rb.IsSleeping())
-        {
-            yield return new WaitForFixedUpdate();
-        }
+        Debug.Log($"Processing: {productData.productID}");
 
-        Debug.Log($"Product {productData.productID} settled - adding to cart");
-
-        // Mark as purchased in trial controller
         if (trialController != null && trialProduct != null)
         {
             trialController.MarkProductAsPurchased(trialProduct);
         }
 
-        // Organize or keep natural placement
-        if (useOrganizedPlacement && cartItemsParent != null)
-        {
-            OrganizeProductInCart(productObject);
-        }
-        else
-        {
-            ConvertToStaticProduct(productObject);
-        }
+        PlayCartSound();
+        PlaceItemInCart(productObject);
 
-        Debug.Log($"About to call NextTrial for product {productData.productID}");
-
-        // Proceed to next trial after product is secured
         if (trialController != null)
         {
             trialController.NextTrial();
         }
-        else
-        {
-            Debug.LogError("TrialController is null! Cannot proceed to next trial.");
-        }
     }
 
-    void OrganizeProductInCart(GameObject product)
+    private void PlayCartSound()
     {
-        Debug.Log($"OrganizeProductInCart called for {product.name}");
+        if (addToCartSound == null) return;
 
-        // Create an independent copy of the product for the cart
-        GameObject cartCopy = Instantiate(product);
-        cartCopy.name = product.name + "_CartCopy";
+        AudioListener listener = FindFirstObjectByType<AudioListener>();
+        Vector3 pos = listener != null ? listener.transform.position : transform.position;
+        AudioSource.PlayClipAtPoint(addToCartSound, pos, soundVolume);
+    }
 
-        Debug.Log($"Created cart copy: {cartCopy.name}");
+    void PlaceItemInCart(GameObject product)
+    {
+        // Create copy
+        GameObject copy = Instantiate(product);
+        copy.name = product.name + "_InCart";
+        copy.transform.SetParent(cartItemsParent, false);
 
-        // Parent to CartItems_Organized - use worldPositionStays=false for clean hierarchy
-        cartCopy.transform.SetParent(cartItemsParent, false);
+        // Remove interaction components
+        foreach (var tp in copy.GetComponentsInChildren<TrialProduct>(true)) Destroy(tp);
+        foreach (var pd in copy.GetComponentsInChildren<ProductData>(true)) Destroy(pd);
+        RemoveInteractionComponents(copy);
 
-        // Remove all TrialProduct and ProductData references from the copy
-        foreach (var tp in cartCopy.GetComponentsInChildren<TrialProduct>(true))
-            Destroy(tp);
-        foreach (var pd in cartCopy.GetComponentsInChildren<ProductData>(true))
-            Destroy(pd);
-
-        // ✓ COMPLETELY REMOVE all Meta SDK interaction components
-        RemoveAllInteractionComponents(cartCopy);
-
-        // Make all rigidbodies kinematic and disable gravity
-        foreach (var rb in cartCopy.GetComponentsInChildren<Rigidbody>(true))
+        // Make static
+        foreach (var rb in copy.GetComponentsInChildren<Rigidbody>(true))
         {
             rb.isKinematic = true;
             rb.useGravity = false;
         }
 
-        // ✓ RESET TRANSFORMS to clean state BEFORE getting bounds
-        cartCopy.transform.localRotation = Quaternion.identity;
-        cartCopy.transform.localScale = Vector3.one;
-        cartCopy.transform.localPosition = Vector3.zero; // Temporary position for bounds calculation
+        // NO ROTATION
+        copy.transform.localRotation = Quaternion.identity;
+        copy.transform.localScale = product.transform.localScale;
+        copy.transform.localPosition = Vector3.zero;
 
-        // ✓ Get bounds AFTER removing components and resetting transforms
-        Bounds itemBounds = GetCombinedBounds(cartCopy);
-        Vector3 itemSize = itemBounds.size;
+        // Get ACTUAL item bounds
+        Bounds bounds = GetBounds(copy);
+        float itemWidth = bounds.size.x;
+        float itemDepth = bounds.size.z;
+        float itemHeight = bounds.size.y;
+        Vector3 boundsCenter = bounds.center;
 
-        Debug.Log($"Item size: {itemSize}");
+        Debug.Log($"Item: {product.name}, W={itemWidth:F3}, D={itemDepth:F3}, H={itemHeight:F3}");
 
-        // ✓ Calculate grid position relative to cartSurface dimensions
-        Vector3 bestPosition = FindAvailablePosition(itemSize);
-
-        Debug.Log($"Best position calculated: {bestPosition}");
-
-        // ✓ Position the copy at the calculated grid position
-        // The position is relative to cartItemsParent (which should be at cartSurface)
-        cartCopy.transform.localPosition = bestPosition;
-
-        // Store bounds for future collision detection
-        placedItemsBounds.Add(new Bounds(bestPosition, itemSize));
-
-        Debug.Log($"✓ Product {cartCopy.name} copied with clean transforms and all interactivity removed");
-        Debug.Log($"✓ Final local position: {cartCopy.transform.localPosition}");
-        Debug.Log($"✓ CartItems_Organized child count: {cartItemsParent.childCount}");
-
-        // Hide the original product immediately so it can be reused by TrialController
-        product.SetActive(false);
-    }
-
-    void RemoveAllInteractionComponents(GameObject obj)
-    {
-        // Remove ALL Meta Interaction SDK components from the copy and its children
-
-        // Hand interaction components
-        foreach (var component in obj.GetComponentsInChildren<HandGrabInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<HandGrabInteractor>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<HandGrabPose>(true))
-            Destroy(component);
-
-        // Grab interaction components
-        foreach (var component in obj.GetComponentsInChildren<GrabInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<GrabInteractor>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<Grabbable>(true))
-            Destroy(component);
-
-        // Distance interaction components
-        foreach (var component in obj.GetComponentsInChildren<DistanceGrabInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<DistanceGrabInteractor>(true))
-            Destroy(component);
-
-        // Snap interaction components
-        foreach (var component in obj.GetComponentsInChildren<SnapInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<SnapInteractor>(true))
-            Destroy(component);
-
-        // Touchable components
-        foreach (var component in obj.GetComponentsInChildren<TouchHandGrabInteractable>(true))
-            Destroy(component);
-
-        // Ray interaction components
-        foreach (var component in obj.GetComponentsInChildren<RayInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<RayInteractor>(true))
-            Destroy(component);
-
-        // Poke interaction components
-        foreach (var component in obj.GetComponentsInChildren<PokeInteractable>(true))
-            Destroy(component);
-        foreach (var component in obj.GetComponentsInChildren<PokeInteractor>(true))
-            Destroy(component);
-
-        // Remove any remaining components from the Oculus.Interaction namespace
-        Component[] allComponents = obj.GetComponentsInChildren<Component>(true);
-        foreach (var component in allComponents)
+        // Check if we need to move to next row
+        if (currentColumn >= maxColumns)
         {
-            if (component != null && component.GetType().Namespace != null &&
-                component.GetType().Namespace.StartsWith("Oculus.Interaction"))
+            currentColumn = 0;
+            currentRow++;
+
+            // Calculate start Z for new row based on previous row's depth
+            // Moving toward positive Z (toward handle/front)
+            if (currentRow > 0 && currentRow < maxRows)
             {
-                // Don't destroy Transform or GameObject
-                if (!(component is Transform) && !(component is GameObject))
-                {
-                    Destroy(component);
-                }
+                rowStartZ[currentRow] = rowStartZ[currentRow - 1] + rowDepths[currentRow - 1];
             }
+
+            Debug.Log($"Moving to Row {currentRow}, startZ={rowStartZ[currentRow]:F3}");
         }
 
-        Debug.Log($"✓ All Meta SDK interaction components removed from {obj.name}");
-    }
-
-    void ConvertToStaticProduct(GameObject product)
-    {
-        // Disable Meta Interaction SDK components (fallback for non-organized placement)
-        HandGrabInteractable handGrab = product.GetComponentInChildren<HandGrabInteractable>();
-        GrabInteractable grabInteractable = product.GetComponentInChildren<GrabInteractable>();
-        Grabbable grabbable = product.GetComponent<Grabbable>();
-
-        if (handGrab != null) handGrab.enabled = false;
-        if (grabInteractable != null) grabInteractable.enabled = false;
-        if (grabbable != null) grabbable.enabled = false;
-
-        // Make rigidbody kinematic
-        Rigidbody rb = product.GetComponent<Rigidbody>();
-        if (rb != null)
+        // Calculate X position
+        // Start from RIGHT (negative X in local = right in world)
+        // Move toward LEFT (positive X in local = left in world)
+        float xPos;
+        if (currentColumn == 0)
         {
-            rb.isKinematic = true;
-            rb.useGravity = false;
-        }
-
-        Debug.Log($"✓ Product {product.name} converted to static (non-organized mode)");
-    }
-
-    private Vector3 FindAvailablePosition(Vector3 itemSize)
-    {
-        // ✓ Use cartSurface dimensions to define the placement area
-        // Get the actual size of the cart surface (not scale)
-        Renderer surfaceRenderer = cartSurface.GetComponent<Renderer>();
-        Vector3 surfaceSize;
-
-        if (surfaceRenderer != null)
-        {
-            surfaceSize = surfaceRenderer.bounds.size;
+            // First item in row: start from right edge
+            xPos = -cartWidth / 2 + itemWidth / 2;
         }
         else
         {
-            // Fallback to using localScale if no renderer
-            surfaceSize = new Vector3(
-                cartSurface.localScale.x,
-                cartSurface.localScale.y,
-                cartSurface.localScale.z
-            );
-        }
-
-        float surfaceWidth = surfaceSize.x;
-        float surfaceDepth = surfaceSize.z;
-
-        Debug.Log($"CartSurface dimensions - Width: {surfaceWidth}, Depth: {surfaceDepth}");
-
-        // ✓ Calculate boundaries with 4cm margin from edges
-        float minX = -surfaceWidth / 2 + gridMargin;
-        float maxX = surfaceWidth / 2 - gridMargin;
-        float minZ = -surfaceDepth / 2 + gridMargin;
-        float maxZ = surfaceDepth / 2 - gridMargin;
-
-        Debug.Log($"Grid boundaries - MinX: {minX}, MaxX: {maxX}, MinZ: {minZ}, MaxZ: {maxZ}");
-        Debug.Log($"Item size - Width: {itemSize.x}, Depth: {itemSize.z}, Height: {itemSize.y}");
-        Debug.Log($"Currently placed items: {placedItemsBounds.Count}");
-
-        // Start from the corner
-        float currentZ = minZ;
-
-        // Try to find a non-colliding position in a grid layout (row by row)
-        while (currentZ + itemSize.z <= maxZ)
-        {
-            float currentX = minX; // Reset X for each new row
-
-            while (currentX + itemSize.x <= maxX)
+            // Find the rightmost edge of previous item in this row
+            float prevRightEdge = -cartWidth / 2;
+            foreach (var info in placedItemsInfo)
             {
-                // ✓ Position is the CENTER of the item
-                Vector3 candidatePos = new Vector3(
-                    currentX + itemSize.x / 2,
-                    itemSize.y / 2, // Place item so its bottom sits on the surface
-                    currentZ + itemSize.z / 2
-                );
-
-                Bounds candidateBounds = new Bounds(candidatePos, itemSize);
-
-                Debug.Log($"Testing position: {candidatePos}");
-
-                // Check if this position collides with any placed items
-                if (!CollidesWithPlacedItems(candidateBounds))
+                if (info.row == currentRow && info.rightEdgeX > prevRightEdge)
                 {
-                    Debug.Log($"✓ Found available position: {candidatePos}");
-                    return candidatePos;
+                    prevRightEdge = info.rightEdgeX;
                 }
-                else
-                {
-                    Debug.Log($"✗ Position {candidatePos} collides with existing items");
-                }
-
-                // ✓ Move to next X position (item width + 3cm spacing)
-                currentX += itemSize.x + gridSpacing;
             }
-
-            // ✓ Move to next row (item depth + 3cm spacing)
-            currentZ += itemSize.z + gridSpacing;
+            // Place this item right next to it (no gap)
+            xPos = prevRightEdge + itemWidth / 2;
         }
 
-        // Fallback: stack on top if no horizontal space found
-        float stackHeight = 0;
-        foreach (var bounds in placedItemsBounds)
+        // Calculate Z position based on current row
+        // Z: negative = back, positive = front (toward handle)
+        float zPos;
+        if (currentRow < maxRows)
         {
-            if (bounds.max.y > stackHeight)
-                stackHeight = bounds.max.y;
-        }
-        
-        Vector3 stackedPos = new Vector3(0, stackHeight + itemSize.y / 2, 0);
-        Debug.LogWarning($"⚠ No grid space available, stacking at: {stackedPos}");
-        return stackedPos;
-    }
+            zPos = rowStartZ[currentRow] + itemDepth / 2;
 
-    private bool CollidesWithPlacedItems(Bounds candidateBounds)
-    {
-        for (int i = 0; i < placedItemsBounds.Count; i++)
-        {
-            Bounds placedBounds = placedItemsBounds[i];
-            
-            if (candidateBounds.Intersects(placedBounds))
+            // Track the deepest item in this row
+            if (itemDepth > rowDepths[currentRow])
             {
-                Debug.Log($"  Collision detected with item {i}: candidate center={candidateBounds.center}, size={candidateBounds.size}, placed center={placedBounds.center}, size={placedBounds.size}");
-                return true;
+                rowDepths[currentRow] = itemDepth;
             }
         }
-        return false;
+        else
+        {
+            // Overflow - stack on top or place at front
+            zPos = cartDepth / 2 - itemDepth / 2;
+        }
+
+        // Y position
+        float yPos = cartFloorY + itemHeight / 2 - boundsCenter.y;
+
+        // Apply offsets to shift entire placement area
+        Vector3 position = new Vector3(xPos + offsetX, yPos, zPos + offsetZ);
+        copy.transform.localPosition = position;
+
+        Debug.Log($"Final position with offset: {position}");
+
+        // Store item info
+        PlacedItemInfo itemInfo = new PlacedItemInfo
+        {
+            row = currentRow,
+            column = currentColumn,
+            width = itemWidth,
+            depth = itemDepth,
+            rightEdgeX = xPos + itemWidth / 2  // Right edge of this item
+        };
+        placedItemsInfo.Add(itemInfo);
+
+        Debug.Log($"Placed R{currentRow}C{currentColumn}: X={xPos:F3}, Z={zPos:F3}");
+
+        currentColumn++;
+        placedItems.Add(copy);
+
+        StartCoroutine(HideOriginal(product));
     }
 
-    private Bounds GetCombinedBounds(GameObject obj)
+    Bounds GetBounds(GameObject obj)
     {
         Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
 
         if (renderers.Length == 0)
         {
-            Collider col = obj.GetComponent<Collider>();
-            if (col != null)
-                return col.bounds;
-
-            return new Bounds(obj.transform.position, Vector3.one * 0.1f);
+            return new Bounds(Vector3.zero, Vector3.one * 0.05f);
         }
 
-        Bounds bounds = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++)
+        Bounds bounds = new Bounds();
+        bool first = true;
+
+        foreach (Renderer r in renderers)
         {
-            bounds.Encapsulate(renderers[i].bounds);
+            Vector3 localCenter = obj.transform.InverseTransformPoint(r.bounds.center);
+            Vector3 localSize = r.bounds.size;
+
+            if (first)
+            {
+                bounds = new Bounds(localCenter, localSize);
+                first = false;
+            }
+            else
+            {
+                bounds.Encapsulate(new Bounds(localCenter, localSize));
+            }
         }
 
         return bounds;
     }
 
-    public void ClearCartItems()
+    IEnumerator HideOriginal(GameObject product)
     {
-        if (cartItemsParent != null)
+        yield return new WaitForSeconds(0.1f);
+        product.SetActive(false);
+    }
+
+    void RemoveInteractionComponents(GameObject obj)
+    {
+        foreach (var c in obj.GetComponentsInChildren<HandGrabInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<HandGrabInteractor>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<HandGrabPose>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<GrabInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<GrabInteractor>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<Grabbable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<DistanceGrabInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<DistanceGrabInteractor>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<SnapInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<SnapInteractor>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<TouchHandGrabInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<RayInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<RayInteractor>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<PokeInteractable>(true)) Destroy(c);
+        foreach (var c in obj.GetComponentsInChildren<PokeInteractor>(true)) Destroy(c);
+
+        foreach (var c in obj.GetComponentsInChildren<Component>(true))
         {
-            foreach (Transform child in cartItemsParent)
+            if (c != null && c.GetType().Namespace != null &&
+                c.GetType().Namespace.StartsWith("Oculus.Interaction") &&
+                !(c is Transform))
             {
-                Destroy(child.gameObject);
+                Destroy(c);
             }
         }
+    }
 
-        placedItemsBounds.Clear();
+    public void ClearCartItems()
+    {
+        foreach (var item in placedItems)
+        {
+            if (item != null) Destroy(item);
+        }
+        placedItems.Clear();
         processedProducts.Clear();
+        ResetPlacement();
+        Debug.Log("Cart cleared");
+    }
 
-        Debug.Log("Cart cleared for new trial block");
+    // Visualize in editor
+    void OnDrawGizmosSelected()
+    {
+        if (cartItemsParent == null) return;
+
+        Gizmos.matrix = cartItemsParent.localToWorldMatrix;
+
+        // Cart boundary
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(new Vector3(0, 0.05f, 0), new Vector3(cartWidth, 0.1f, cartDepth));
+
+        // Start corner (RIGHT-BACK = negative X, negative Z)
+        Gizmos.color = Color.red;
+        Gizmos.DrawSphere(new Vector3(-cartWidth / 2, 0, -cartDepth / 2), 0.015f);
+
+        // Show grid cells
+        Gizmos.color = new Color(1, 1, 0, 0.3f);
+        float cellW = cartWidth / maxColumns;
+        float cellD = cartDepth / maxRows;
+        for (int r = 0; r < maxRows; r++)
+        {
+            for (int c = 0; c < maxColumns; c++)
+            {
+                float x = -cartWidth / 2 + c * cellW + cellW / 2;
+                float z = -cartDepth / 2 + r * cellD + cellD / 2;
+                Gizmos.DrawWireCube(new Vector3(x, 0.02f, z), new Vector3(cellW * 0.95f, 0.01f, cellD * 0.95f));
+            }
+        }
+    }
+
+    // RUNTIME debug visualization - shows where items SHOULD be placed
+    void OnDrawGizmos()
+    {
+        if (cartItemsParent == null || !Application.isPlaying) return;
+
+        // Draw axes at cartItemsParent origin to show orientation
+        Vector3 origin = cartItemsParent.position;
+
+        // X axis (Red) - should point LEFT in cart
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(origin, origin + cartItemsParent.right * 0.2f);
+
+        // Z axis (Blue) - should point toward handle/FRONT
+        Gizmos.color = Color.blue;
+        Gizmos.DrawLine(origin, origin + cartItemsParent.forward * 0.2f);
+
+        // Y axis (Green) - should point UP
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(origin, origin + cartItemsParent.up * 0.2f);
+
+        // Draw cart boundary in world space
+        Gizmos.matrix = cartItemsParent.localToWorldMatrix;
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireCube(new Vector3(0, 0.05f, 0), new Vector3(cartWidth, 0.1f, cartDepth));
+
+        // Mark the center point
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawSphere(Vector3.zero, 0.02f);
     }
 }
